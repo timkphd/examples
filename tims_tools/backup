@@ -22,7 +22,7 @@ GetOptions("verbose!"=>\$verboseornoverbose,
 
 my $whoami=getlogin();
 ######################
-my $command="tar --exclude .svn --exclude CVS --exclude CVSROOT --exclude .DS_Store -czf ";
+my $command="tar --exclude .svn --exclude CVS --exclude CVSROOT --exclude .DS_Store --exclude .git --exclude .gitattributes -czf ";
 if($svn) {
 	$command="tar --exclude .DS_Store -czf ";
 }

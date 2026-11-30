@@ -28,7 +28,7 @@ $command="zip  ";
 }
 
 $command=$command." -r ";
-my $exclude=" -x *.svn* -x *CVS* -x *CVSROOT* -x *.DS_Store* -x __MACOSX*";
+my $exclude=" -x *.svn* -x *CVS* -x *CVSROOT* -x *.DS_Store* -x __MACOSX* -x .git -x .gitattributes ";
 
 if($svn) {
 #	$command=$command."--exclude .DS_Store  -r ";

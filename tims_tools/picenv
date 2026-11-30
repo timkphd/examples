@@ -60,6 +60,9 @@ if len(sys.argv) > 1:
 		if clo.find("-h") == 0 :
 			myhelp=True
 			continue
+		if clo.find("--h") == 0 :
+			myhelp=True
+			continue
 		if clo.find("-v") == 0 :
 			verb=True
 			continue

@@ -11,7 +11,8 @@ FC=ifort
 #MPICC=mpiicc
 #MPIFC=mpiifort
 
-
+## In GNU Make, $(firstword $(MAKEFILE_LIST)) evaluates to the name 
+## or path of the first makefile that GNU Make parsed.
 #set the module and call make again
 recurse: 
 	#source $$MODULESHOME/init/bash ; ml $(MOD)  ; export MPIF90_F90=gfortran ; export MPICC_CC=gcc ; $(MAKE) -f $(firstword $(MAKEFILE_LIST)) programs

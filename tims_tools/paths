@@ -19,9 +19,9 @@ append ()
 
 #The logic of adding ":" to varaibles and then
 #checking to see if one is a substring of the 
-#other is from the above web page.  I which I
+#other is from the above web page.  I wish I
 #would have thought of this.  We use this to
-#do conditional adds to pathsi using addpath 
+#do conditional adds to paths using addpath 
 ##and addlib.  pathedit also from the above 
 #page use similar logic to prepend append, 
 #or rm a path.
