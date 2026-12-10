@@ -1,0 +1,53 @@
+#!/bin/bash
+#### We can run this as a slurm script.  The SBATCH lines are a typical
+#### header for a slurm script.
+#SBATCH --time=2:00:00
+#SBATCH --partition=debug
+#SBATCH --nodes=1
+#SBATCH --exclusive
+ml openmpi
+which mpicc
+BASE=/opt/spack
+dstamp=120926_d
+
+pipit() { 
+rm -rf get-pip.py 
+wget  --no-check-certificate https://bootstrap.pypa.io/get-pip.py 
+which python 
+python get-pip.py 
+pip install --upgrade  --no-cache-dir pip 
+for pypack in numpy scipy matplotlib pyarrow pandas clingo jupyterlab mpi4py ; do 
+ pip3 install  --no-cache-dir $pypack  || echo $pypack failed `which python`
+done 
+} 
+
+cd $BASE/$dstamp
+
+: pys=$(realpath $(find . -type f -name python3.1[3,4,5] | grep bin))
+pys=$(realpath $(find . -type f -name "python3.1*" | grep bin| grep '[[:digit:]]$'  ))
+for pv in $pys ; do
+  echo $pv
+done
+BASE=`pwd`/venv
+c=0
+for pv in $pys ; do 
+  echo starting with $pv
+  $pv  -c "import tkinter" > /dev/null 2>&1
+  if [ $? == 0 ] ; then 
+	  ft=""
+	  if $pv -VV | grep threading ; then ft="ftd" ; else ft="reg" ; fi
+	  echo $pv $ft
+	  c=`echo $c +1 | bc`
+	:  ver=$BASE/`basename $pv | sed "s/ //g"`/${ft}_${c}
+	  ver=$BASE/`basename $pv | sed "s/ //g"`/${ft}
+	  echo $ver
+	  $pv -m venv  $ver
+	  source $ver/bin/activate 
+	  pipit  
+	  deactivate 
+  fi
+  echo finished with $pv
+  echo +++++++++++++++++++
+done 
+echo installed $c versions
+
