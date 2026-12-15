@@ -1,9 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <strings.h>
 #include <unistd.h>
 #include <mpi.h>
-#include <math.h>
 int node_color(); 
 /************************************************************
 node_color returns a unique integer for each node.
@@ -23,8 +21,18 @@ int main(int argc, char **argv,char *envp[])
     MPI_Comm_rank(MPI_COMM_WORLD,&myid);
     MPI_Get_processor_name(myname,&resultlen); 
 /*********/
+#ifdef DO_NEW
+// MPI_COMM_TYPE_SHARED  - Groups ranks that share memory (same node)
+// myid,                 - Key to order ranks within the new communicator
+ mycolor=-1;
+ MPI_Comm_split_type(MPI_COMM_WORLD,MPI_COMM_TYPE_SHARED,myid,MPI_INFO_NULL,&node_comm);
+#else
     mycolor=node_color();
+    // All tasks on the same node have the same color 
+    // so they are in the same communicator
+    // myid - Key to order ranks within the new communicator
     MPI_Comm_split(MPI_COMM_WORLD,mycolor,myid,&node_comm);
+#endif
     MPI_Comm_rank( node_comm, &new_id );
     MPI_Comm_size( node_comm, &new_nodes);
     if(myid == 0)printf("%26s%9s%9s%9s%9s\n",
