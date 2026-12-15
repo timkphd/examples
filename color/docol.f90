@@ -37,14 +37,14 @@
       ib=index(trim(name)," ",.true.); ie=len_trim(name); name=name(ib:ie)
       if(myid == 0)then
         write(*,1235)
- 1235 format("task   thread    node name    color  newid")
+ 1235 format("task",2x,"thread",19x,"node name",4x,"color",4x,"newid")
       endif
       tn=-1
 !$OMP PARALLEL
 !$OMP CRITICAL
 !$     tn=omp_get_thread_num()
       write(*,1234)myid,tn,trim(name),mycol,new_id
- 1234 Format(i4.4,"   ",i2.2,"     ",a," ",i4.4,"    ",i4.4)
+ 1234 Format(i4.4,5x,i3.2,1x,a28,5x,i4.4,5x,i4.4)
 !$OMP END CRITICAL
 !$OMP END PARALLEL
 !      write (*,*) "Numprocs is ",numprocs

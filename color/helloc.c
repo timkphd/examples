@@ -1,12 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <strings.h>
+#include <unistd.h>
 #include <mpi.h>
 #include <math.h>
- 
+int node_color(); 
 /************************************************************
-This is a simple hello world program. Each processor prints
-name, rank, and total run size.
+node_color returns a unique integer for each node.
+Each node gets its own communicator, node_comm based on the 
+value mycolor.
 ************************************************************/
 int main(int argc, char **argv,char *envp[])
 {
@@ -21,19 +23,19 @@ int main(int argc, char **argv,char *envp[])
     MPI_Comm_rank(MPI_COMM_WORLD,&myid);
     MPI_Get_processor_name(myname,&resultlen); 
 /*********/
-    NODE_COLOR(&mycolor);
+    mycolor=node_color();
     MPI_Comm_split(MPI_COMM_WORLD,mycolor,myid,&node_comm);
     MPI_Comm_rank( node_comm, &new_id );
     MPI_Comm_size( node_comm, &new_nodes);
-
-    printf("everyone %s %d %d %d\n",myname,myid,numprocs,mycolor);
+    if(myid == 0)printf("%26s%9s%9s%9s%9s\n",
+          "myname","myid","numprocs","mycolor","new_id");
+    sleep(1);
+    printf("%26s %8d %8d %8d %8d\n",myname,myid,numprocs,mycolor,new_id);
+    sleep(1);
     for (i=0;i<numprocs;i++) {
 	MPI_Barrier(MPI_COMM_WORLD);
 	if(new_id < 1 && i == myid){
-        if(rindex(myname, 32))
-		printf("\n*********************  Hello from %s %d %d %d\n",rindex(myname, 32),myid,numprocs,mycolor);
-	else
-		printf("\n*********************  Hello from %s %d %d %d\n",myname,myid,numprocs,mycolor);
+		printf("*********  Hello from %s %d %d %d %d %d\n",myname,myid,numprocs,mycolor,new_id,new_nodes);
 #ifdef DO_ENV
 		k=0;
 		while(envp[k]) {
