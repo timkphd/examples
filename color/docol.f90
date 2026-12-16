@@ -30,11 +30,11 @@
       call MPI_COMM_RANK( MPI_COMM_WORLD, myid, ierr )
       call MPI_COMM_SIZE( MPI_COMM_WORLD, numprocs, ierr )
       call MPI_Get_processor_name(name,nlen,ierr)
-      newmpi=.true.
+      newmpi=.false.
       if (newmpi)then
         call MPI_Comm_split_type(MPI_COMM_WORLD,MPI_COMM_TYPE_SHARED,myid,MPI_INFO_NULL,node_comm,ierr)
         call MPI_COMM_Rank( node_comm, new_id, ierr )
-        mycol=new_id
+        mycol=myid
         call MPI_Bcast( mycol,1,MPI_Int,0,node_comm,ierr )
       else    
         call node_color(mycol)
