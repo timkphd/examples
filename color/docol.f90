@@ -25,15 +25,24 @@
       integer myid,ierr,numprocs,nlen
       integer mycol,node_comm,new_id,new_nodes
       integer ib,ie
+      logical newmpi
       call MPI_INIT( ierr )
       call MPI_COMM_RANK( MPI_COMM_WORLD, myid, ierr )
       call MPI_COMM_SIZE( MPI_COMM_WORLD, numprocs, ierr )
       call MPI_Get_processor_name(name,nlen,ierr)
-      call node_color(mycol)
-      call MPI_Comm_split_type(MPI_COMM_WORLD,MPI_COMM_TYPE_SHARED,myid,MPI_INFO_NULL,node_comm)
-     ! call MPI_COMM_Split(mpi_comm_world,mycol,myid,node_comm,ierr)
-      call MPI_COMM_Rank( node_comm, new_id, ierr )
+      newmpi=.true.
+      if (newmpi)then
+        call MPI_Comm_split_type(MPI_COMM_WORLD,MPI_COMM_TYPE_SHARED,myid,MPI_INFO_NULL,node_comm,ierr)
+        call MPI_COMM_Rank( node_comm, new_id, ierr )
+        mycol=new_id
+        call MPI_Bcast( mycol,1,MPI_Int,0,node_comm,ierr )
+      else    
+        call node_color(mycol)
+        call MPI_COMM_Split(mpi_comm_world,mycol,myid,node_comm,ierr)
+        call MPI_COMM_Rank( node_comm, new_id, ierr )
+      endif
       call MPI_COMM_Size( node_comm, new_nodes, ierr )
+      
 ! get the portion of the name that just has the node (BGQ specific)
       ib=index(trim(name)," ",.true.); ie=len_trim(name); name=name(ib:ie)
       if(myid == 0)then
