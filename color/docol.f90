@@ -35,7 +35,7 @@
         call MPI_Comm_split_type(MPI_COMM_WORLD,MPI_COMM_TYPE_SHARED,myid,MPI_INFO_NULL,node_comm,ierr)
         call MPI_COMM_Rank( node_comm, new_id, ierr )
         mycol=myid
-        call MPI_Bcast( mycol,1,MPI_Int,0,node_comm,ierr )
+        call MPI_Bcast( mycol,1,MPI_Integer,0,node_comm,ierr )
       else    
         call node_color(mycol)
         call MPI_COMM_Split(mpi_comm_world,mycol,myid,node_comm,ierr)

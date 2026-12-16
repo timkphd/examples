@@ -24,16 +24,18 @@ int main(int argc, char **argv,char *envp[])
 #ifdef DO_NEW
 // MPI_COMM_TYPE_SHARED  - Groups ranks that share memory (same node)
 // myid,                 - Key to order ranks within the new communicator
- mycolor=-1;
  MPI_Comm_split_type(MPI_COMM_WORLD,MPI_COMM_TYPE_SHARED,myid,MPI_INFO_NULL,&node_comm);
+ MPI_Comm_rank( node_comm, &new_id );
+ mycolor=myid;
+ MPI_Bcast(&mycolor,1,MPI_INT,0,node_comm);
 #else
     mycolor=node_color();
     // All tasks on the same node have the same color 
     // so they are in the same communicator
     // myid - Key to order ranks within the new communicator
     MPI_Comm_split(MPI_COMM_WORLD,mycolor,myid,&node_comm);
-#endif
     MPI_Comm_rank( node_comm, &new_id );
+#endif
     MPI_Comm_size( node_comm, &new_nodes);
     if(myid == 0)printf("%26s%9s%9s%9s%9s\n",
           "myname","myid","numprocs","mycolor","new_id");
