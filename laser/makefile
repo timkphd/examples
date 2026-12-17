@@ -17,6 +17,8 @@ clean:
 
 
 #Movie
+# ffmpeg -framerate 24 -pattern_type glob -i "*.png" -c:v libx264 -crf 20 -pix_fmt yuv420p output.mp4
+#
 #In the QuickTime Player app on your Mac, choose File > Open Image Sequence.
 #Select the image sequence folder in the Finder, then click “Choose media.”
 #You can choose to select specific images and not the entire folder.
