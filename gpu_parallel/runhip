@@ -1,0 +1,22 @@
+#wget https://raw.githubusercontent.com/timkphd/examples/refs/heads/master/gpu_parallel/mstream.hip
+module reset
+ml gcc
+ml mpich
+#ml rocm/7.2.4
+ml rocm/10.2.0
+
+export NGPUS=`echo -n $ROCR_VISIBLE_DEVICES | sed "s/,//g" | wc -c`
+echo NGPUS=$NGPUS
+unset IFLAGS
+if [ $NGPUS == 8 ] ; then
+export IFLAGS="-I/nopt/gila/apps/gila/gcc/14.2.0/include/c++/14.2.0  -I/nopt/gila/apps/gila/gcc/14.2.0/include/c++/14.2.0/x86_64-pc-linux-gnu"
+fi
+
+mpicxx -O3 -DNGPUS=$NGPUS -g -cxx=hipcc --offload-arch=gfx90a -Wno-unused-value -DNTIMES=1000  $IFLAGS mstream.hip -o mystream
+
+#runs about 150 seconds
+export VSIZE=2500000000
+rm -rf strm.0*
+srun -n $NGPUS ./mystream -n $VSIZE
+
+
