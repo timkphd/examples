@@ -1,0 +1,25 @@
+export FOLD=sc.f90
+export FNEW=sc2.f90
+rm -rf patch_e patch_g patch_u
+diff -e     $FOLD  $FNEW > patch_e
+diff -Naur  $FOLD  $FNEW > patch_g
+diff -u     $FOLD  $FNEW > patch_u
+
+# -e output an ed script
+# -N treat absent files as empty
+# -a treat all files as text
+# -r recursively compare any subdirectories found
+# -u output NUM (default 3) lines of unified context
+
+ls -lt patch*
+
+for p in patch_e patch_g patch_u ; do
+  echo $p
+  patch -b  $FOLD $p
+  diff -s  $FOLD  $FNEW
+# restore our file for the next patch file
+  cp  $FOLD.orig  $FOLD 
+done
+
+
+
